@@ -3,9 +3,11 @@ package com.ziplink.service;
 import com.ziplink.dto.ShortenRequest;
 import com.ziplink.dto.UrlResponse;
 import com.ziplink.entity.Url;
+import com.ziplink.exception.UrlNotFoundException;
 import com.ziplink.repository.UrlRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 
@@ -30,6 +32,14 @@ public class UrlService {
         return toResponse(saved);
     }
 
+    @Transactional
+    public String getOriginalUrl(String shortCode) {
+        Url url = urlRepository.findByShortCode(shortCode)
+                .orElseThrow(() -> new UrlNotFoundException(shortCode));
+        urlRepository.incrementClickCount(shortCode);
+        return url.getOriginalUrl();
+    }
+
     private String generateUniqueCode() {
         String code;
         do {
@@ -47,6 +57,10 @@ public class UrlService {
     }
 
     private UrlResponse toResponse(Url url) {
-        return new UrlResponse(url.getShortCode(), baseUrl + "/" + url.getShortCode(), url.getOriginalUrl());
+        return new UrlResponse(
+                url.getShortCode(),
+                baseUrl + "/" + url.getShortCode(),
+                url.getOriginalUrl(),
+                url.getClickCount());
     }
 }

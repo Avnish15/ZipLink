@@ -24,6 +24,9 @@ public class Url {
     private String shortCode;
 
     @Column(nullable = false)
+    private long clickCount;
+
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     protected Url() {
@@ -45,6 +48,10 @@ public class Url {
 
     public String getShortCode() {
         return shortCode;
+    }
+
+    public long getClickCount() {
+        return clickCount;
     }
 
     public LocalDateTime getCreatedAt() {
