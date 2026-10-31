@@ -29,13 +29,20 @@ public class Url {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    private LocalDateTime expiresAt;
+
     protected Url() {
     }
 
-    public Url(String originalUrl, String shortCode) {
+    public Url(String originalUrl, String shortCode, LocalDateTime expiresAt) {
         this.originalUrl = originalUrl;
         this.shortCode = shortCode;
+        this.expiresAt = expiresAt;
         this.createdAt = LocalDateTime.now();
+    }
+
+    public boolean isExpired() {
+        return expiresAt != null && expiresAt.isBefore(LocalDateTime.now());
     }
 
     public Long getId() {
@@ -56,5 +63,9 @@ public class Url {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
     }
 }
